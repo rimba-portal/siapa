@@ -15,6 +15,7 @@ class UserAuth extends Model
     protected function casts(): array
     {
         return [
+            'attributes' => 'array',
             'totp_secret' => 'encrypted',
             'totp_recovery_codes' => 'encrypted:array',
 

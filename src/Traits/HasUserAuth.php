@@ -24,13 +24,29 @@ trait HasUserAuth
 
     public function getAppAuthenticationSecret(): ?string
     {
-        return $this->userAuth->totp_secret;
+        return $this->userAuth?->totp_secret;
     }
 
     public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $secret): void
     {
-        $this->userAuth->totp_secret = $secret;
-        $this->save();
+        $userAuth = $this->userAuth()->firstOrFail();
+        $userAuth->update([
+            'totp_secret' => $secret,
+            ...($secret === null ? ['setup_completed' => false] : []),
+        ]);
+        $this->setRelation('userAuth', $userAuth);
+    }
+
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->userAuth?->totp_recovery_codes;
+    }
+
+    public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $codes): void
+    {
+        $userAuth = $this->userAuth()->firstOrFail();
+        $userAuth->update(['totp_recovery_codes' => $codes]);
+        $this->setRelation('userAuth', $userAuth);
     }
 
     public function getAppAuthenticationHolderName(): string

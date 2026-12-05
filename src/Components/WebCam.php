@@ -11,6 +11,20 @@ class WebCam extends Field
 {
     protected string $view = 'bites::webcam';
 
+    protected ?string $descriptorStatePath = null;
+
+    public function descriptorStatePath(string $path): static
+    {
+        $this->descriptorStatePath = $path;
+
+        return $this;
+    }
+
+    public function getDescriptorStatePath(): ?string
+    {
+        return $this->descriptorStatePath;
+    }
+
     public function getPhotoUrl(): ?string
     {
         $state = $this->getState();

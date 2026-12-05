@@ -39,6 +39,7 @@ class WhoServiceProvider extends BitesServiceProvider
         }
 
         $this->publishes([__DIR__.'/../resources/assets/models' => public_path('models')], 'assets');
+        $this->publishes([__DIR__.'/../resources/assets/face-api.min.js' => public_path('js/face-api.min.js')], 'rimba-face-api');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
     }
