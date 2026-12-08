@@ -39,10 +39,13 @@ return new class extends Migration
             $table->string('message')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
+            $table->foreignId('actor_user_id')->nullable()->after('user_id')->constrained('users')->nullOnDelete();
+            $table->json('metadata')->nullable()->after('message');
             $table->timestamps();
             $table->index(['provider', 'success']);
             $table->index(['identifier', 'created_at']);
             $table->index(['event', 'created_at']);
+            $table->index(['event', 'actor_user_id', 'created_at']);
         });
 
         Schema::create(

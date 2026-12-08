@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Rimba\Who;
 
+use Filament\Support\Assets\Js;
+use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Gate;
 use ReflectionClass;
 use Rimba\Base\Services\BitesServiceProvider;
+use Rimba\People\Models\Staff;
 use Rimba\Who\Actions\AuthenticateLocalUser;
 use Rimba\Who\Contracts\FaceVerifierContract;
 use Rimba\Who\Contracts\IdentityAuthenticatorContract;
@@ -34,14 +39,28 @@ class WhoServiceProvider extends BitesServiceProvider
     protected function bootPackage(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
         if ($this->app->runningInConsole()) {
             $this->registerCommandsFromDirectory();
         }
 
-        $this->publishes([__DIR__.'/../resources/assets/models' => public_path('models')], 'assets');
-        $this->publishes([__DIR__.'/../resources/assets/face-api.min.js' => public_path('js/face-api.min.js')], 'rimba-face-api');
-        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        FilamentAsset::register(
+            [Js::make('face-api', __DIR__.'/../resources/assets/face-api.min.js')],
+            package: 'rimba/who',
+        );
 
+        $this->publishes([__DIR__.'/../resources/assets/models' => public_path('models')], 'rimba-who-face-models');
+
+        Gate::define(
+            'verify-staff-face',
+            static function (Authenticatable $actor, Staff $staff): bool {
+                $roles = (array) config('bites.auth.roles.face_verifiers', ['admin']);
+
+                return (bool) ($actor->staff?->hasAnyRole($roles) ?? false);
+            },
+        );
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 
     protected function registerPackage(): void
@@ -72,7 +91,6 @@ class WhoServiceProvider extends BitesServiceProvider
         $this->app->bind(StaffResolverContract::class, StaffResolverService::class);
         $this->app->bind(PanelAccessResolverContract::class, PanelAccessService::class);
         $this->app->bind(FaceVerifierContract::class, FaceAuthService::class);
-
     }
 
     /**

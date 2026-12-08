@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Rimba\Who\Components;
 
+use Closure;
 use Filament\Forms\Components\Field;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,9 +12,9 @@ class WebCam extends Field
 {
     protected string $view = 'bites::webcam';
 
-    protected ?string $descriptorStatePath = null;
+    protected string|Closure|null $descriptorStatePath = null;
 
-    public function descriptorStatePath(string $path): static
+    public function descriptorStatePath(string|Closure $path): static
     {
         $this->descriptorStatePath = $path;
 
@@ -22,7 +23,7 @@ class WebCam extends Field
 
     public function getDescriptorStatePath(): ?string
     {
-        return $this->descriptorStatePath;
+        return $this->evaluate($this->descriptorStatePath);
     }
 
     public function getPhotoUrl(): ?string
@@ -40,6 +41,7 @@ class WebCam extends Field
         if (
             str_starts_with($state, 'http://')
             || str_starts_with($state, 'https://')
+            || str_starts_with($state, '/')
         ) {
             return $state;
         }

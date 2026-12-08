@@ -19,8 +19,6 @@ class UserAuth extends Model
             'totp_secret' => 'encrypted',
             'totp_recovery_codes' => 'encrypted:array',
 
-            'face_descriptor' => 'encrypted:array',
-
             'setup_completed' => 'boolean',
 
             'last_login_at' => 'datetime',

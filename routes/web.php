@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Rimba\Who\Services\StaffPhotoService;
 
-Route::get('/pic/{filename}', function (string $filename) {
-    $url = sprintf('http://10.40.3.41:8080/%s.jpg', $filename);
-    $response = Http::get($url);
+Route::get('/pic/{filename}', function (string $filename, StaffPhotoService $photos) {
+    $response = $photos->get($filename);
     if (! $response->ok()) {
         abort(404);
     }

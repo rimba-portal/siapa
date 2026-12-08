@@ -13,11 +13,24 @@ final class AuthenticationAttempt extends Model
 {
     protected function casts(): array
     {
-        return ['success' => 'boolean'];
+        return [
+            'success' => 'boolean',
+            'metadata' => 'array',
+        ];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(config('auth.providers.users.model'));
+        return $this->belongsTo(
+            config('auth.providers.users.model'),
+        );
+    }
+
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(
+            config('auth.providers.users.model'),
+            'actor_user_id',
+        );
     }
 }
