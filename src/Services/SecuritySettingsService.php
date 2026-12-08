@@ -9,13 +9,13 @@ use Rimba\Who\Models\SecuritySetting;
 
 final class SecuritySettingsService
 {
-    public const AUTHENTICATED =
+    public const string AUTHENTICATED =
         'authenticated';
 
-    public const TWO_FACTOR_VERIFIED =
+    public const string TWO_FACTOR_VERIFIED =
         'two_factor_verified';
 
-    public const FACE_VERIFIED =
+    public const string FACE_VERIFIED =
         'face_verified';
 
     public function defaults(): array
@@ -94,7 +94,7 @@ final class SecuritySettingsService
             );
 
             $routes = array_map(
-                static fn (string $route): string => trim($route),
+                trim(...),
                 $routes,
             );
 

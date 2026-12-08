@@ -9,6 +9,26 @@ use Symfony\Component\Process\Process;
 
 class FaceDescriptorGenerator
 {
+    public function assertReady(): void
+    {
+        $script = __DIR__.'/../../resources/scripts/extract-face-descriptor.cjs';
+        $process = new Process([
+            'node',
+            '-e',
+            "require(require('node:module').createRequire(process.argv[1]).resolve('@napi-rs/canvas'))",
+            $script,
+        ]);
+        $process->setTimeout(30);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException(
+                'Face extraction dependency check failed. Install Node.js and run npm ci --prefix "'.dirname($script, 3).
+                '". Node output: '.trim($process->getErrorOutput()),
+            );
+        }
+    }
+
     /** @return array<int, float> */
     public function generate(string $image): array
     {

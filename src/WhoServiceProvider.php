@@ -65,7 +65,7 @@ class WhoServiceProvider extends BitesServiceProvider
 
     protected function registerPackage(): void
     {
-        $this->app->singleton('bites_auth.authenticator.local', fn ($app): IdentityAuthenticatorContract => new class($app->make(AuthenticateLocalUser::class)) implements IdentityAuthenticatorContract
+        $this->app->singleton('bites_auth.authenticator.local', fn ($app): IdentityAuthenticatorContract => new readonly class($app->make(AuthenticateLocalUser::class)) implements IdentityAuthenticatorContract
         {
             public function __construct(private AuthenticateLocalUser $authenticateLocalUser) {}
 

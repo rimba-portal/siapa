@@ -50,40 +50,38 @@ final class VerifyStaffFaceAction
                     ->required()
                     ->live()
                     ->getSearchResultsUsing(
-                        static function (string $search): array {
-                            return Staff::query()
-                                ->where('status', 'active')
-                                ->where(
-                                    static function (
-                                        Builder $query,
-                                    ) use ($search): void {
-                                        $query
-                                            ->where(
-                                                'staff_no',
-                                                'like',
-                                                "%{$search}%",
-                                            )
-                                            ->orWhere(
-                                                'name',
-                                                'like',
-                                                "%{$search}%",
-                                            );
-                                    },
-                                )
-                                ->orderBy('name')
-                                ->limit(50)
-                                ->get([
-                                    'id',
-                                    'staff_no',
-                                    'name',
-                                ])
-                                ->mapWithKeys(
-                                    static fn (Staff $staff): array => [
-                                        $staff->getKey() => self::staffLabel($staff),
-                                    ],
-                                )
-                                ->all();
-                        },
+                        static fn (string $search): array => Staff::query()
+                            ->where('status', 'active')
+                            ->where(
+                                static function (
+                                    Builder $query,
+                                ) use ($search): void {
+                                    $query
+                                        ->where(
+                                            'staff_no',
+                                            'like',
+                                            "%{$search}%",
+                                        )
+                                        ->orWhere(
+                                            'name',
+                                            'like',
+                                            "%{$search}%",
+                                        );
+                                },
+                            )
+                            ->orderBy('name')
+                            ->limit(50)
+                            ->get([
+                                'id',
+                                'staff_no',
+                                'name',
+                            ])
+                            ->mapWithKeys(
+                                static fn (Staff $staff): array => [
+                                    $staff->getKey() => self::staffLabel($staff),
+                                ],
+                            )
+                            ->all(),
                     )
                     ->getOptionLabelUsing(
                         static function (

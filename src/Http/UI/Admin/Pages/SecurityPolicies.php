@@ -33,7 +33,7 @@ final class SecurityPolicies extends Page implements HasSchemas
     protected string $view =
         'bites::admin.allowed-pages';
 
-    private const ROUTES_FILE =
+    private const string ROUTES_FILE =
         'bootstrap/cache/rimba/routes.php';
 
     public ?array $data = [];

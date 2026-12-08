@@ -29,6 +29,14 @@ final class GenerateStaffFaceProfilesCommand extends Command
             return self::FAILURE;
         }
 
+        try {
+            $generator->assertReady();
+        } catch (RuntimeException $runtimeException) {
+            $this->error($runtimeException->getMessage());
+
+            return self::FAILURE;
+        }
+
         $created = 0;
         $skipped = 0;
         $failed = 0;

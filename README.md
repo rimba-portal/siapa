@@ -39,7 +39,10 @@ the public storage link before using the dashboard. Existing photos under
 Files on the public disk are publicly accessible.
 
 To enroll staff from their existing photos, install Node.js and the package's
-local dependencies with `npm ci --prefix rimba/siapa`, then run
+local dependencies. For a Composer installation, run
+`npm ci --prefix vendor/rimba/siapa` from the application root; for a local
+path repository, run `npm ci --prefix rimba/siapa`. Reinstall the dependencies
+after a Composer update replaces the package directory. Then run
 `php artisan who:generate-staff-face-profiles`. Use `--staff=STAFF_NO` to
 process a single staff member. The command uses the staff photo's old-number
 fallback, skips existing staff profiles, and reports missing or unsuitable

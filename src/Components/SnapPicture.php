@@ -271,41 +271,39 @@ class SnapPicture extends BaseFileUpload
     {
         parent::setUp();
 
-        $this->rule(function (self $component): Closure {
-            return function (string $attribute, $value, Closure $fail) use ($component): void {
+        $this->rule(fn (self $component): Closure => function (string $attribute, $value, Closure $fail) use ($component): void {
 
-                if (! $component->getMultipleMode()) {
-                    return;
+            if (! $component->getMultipleMode()) {
+                return;
+            }
+
+            if (! $component->getRequireAllShots()) {
+                return;
+            }
+
+            $sequence = $component->getShotSequence() ?? [];
+            if (! is_array($value)) {
+                $fail('Please capture all required photos.');
+
+                return;
+            }
+
+            $missing = [];
+            foreach ($sequence as $shot) {
+                $key = $shot['key'] ?? null;
+                if (! $key) {
+                    continue;
                 }
 
-                if (! $component->getRequireAllShots()) {
-                    return;
+                $v = $value[$key] ?? null;
+                if ($v === null || $v === '') {
+                    $missing[] = $shot['label'] ?? $key;
                 }
+            }
 
-                $sequence = $component->getShotSequence() ?? [];
-                if (! is_array($value)) {
-                    $fail('Please capture all required photos.');
-
-                    return;
-                }
-
-                $missing = [];
-                foreach ($sequence as $shot) {
-                    $key = $shot['key'] ?? null;
-                    if (! $key) {
-                        continue;
-                    }
-
-                    $v = $value[$key] ?? null;
-                    if ($v === null || $v === '') {
-                        $missing[] = $shot['label'] ?? $key;
-                    }
-                }
-
-                if ($missing !== []) {
-                    $fail('Missing required photos: '.implode(', ', $missing).'.');
-                }
-            };
+            if ($missing !== []) {
+                $fail('Missing required photos: '.implode(', ', $missing).'.');
+            }
         });
 
         $this->afterStateHydrated(function ($get, $set, $state): void {
@@ -361,7 +359,7 @@ class SnapPicture extends BaseFileUpload
                 // Fallback return if structure is unexpected
                 return $state;
 
-            } catch (\Exception $exception) {
+            } catch (\Exception) {
                 // Fallback to original state if storage fails
                 return $state;
             }

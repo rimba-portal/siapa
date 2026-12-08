@@ -249,23 +249,13 @@ class RoleCanView
 
         OrgUnit::query()->pluck('code', 'id')->toArray();
 
-        $userRoleOptions = $utRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => self::labelFromRole($role)];
-        })->toArray();
+        $userRoleOptions = $utRoles->mapWithKeys(fn (Role $role): array => [$role->id => self::labelFromRole($role)])->toArray();
 
-        $staffRoleOptions = $stRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => self::labelFromRole($role)];
-        })->toArray();
+        $staffRoleOptions = $stRoles->mapWithKeys(fn (Role $role): array => [$role->id => self::labelFromRole($role)])->toArray();
 
-        $jobRoleOptions = $jtRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => self::labelFromRole($role)];
-        })->toArray();
-        $ouRoleOptions = $ouRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => self::labelFromRole($role)];
-        })->toArray();
-        $myRoleOptions = $myRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => self::labelFromRole($role)];
-        })->toArray();
+        $jobRoleOptions = $jtRoles->mapWithKeys(fn (Role $role): array => [$role->id => self::labelFromRole($role)])->toArray();
+        $ouRoleOptions = $ouRoles->mapWithKeys(fn (Role $role): array => [$role->id => self::labelFromRole($role)])->toArray();
+        $myRoleOptions = $myRoles->mapWithKeys(fn (Role $role): array => [$role->id => self::labelFromRole($role)])->toArray();
 
         // $value = 99;
         // $x = fn(string $value): bool => in_array($value, $ownOuRoles);
@@ -274,29 +264,21 @@ class RoleCanView
         // dd($staffRoleOptions);
 
         // Descriptions (optional markdown, ID => HtmlString|null)
-        $userRoleDescriptions = $utRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => $role->description
-                ? new HtmlString(Str::inlineMarkdown($role->description))
-                : null];
-        })->toArray();
+        $userRoleDescriptions = $utRoles->mapWithKeys(fn (Role $role): array => [$role->id => $role->description
+            ? new HtmlString(Str::inlineMarkdown($role->description))
+            : null])->toArray();
 
-        $staffRoleDescriptions = $stRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => $role->description
-                ? new HtmlString(Str::inlineMarkdown($role->description))
-                : null];
-        })->toArray();
+        $staffRoleDescriptions = $stRoles->mapWithKeys(fn (Role $role): array => [$role->id => $role->description
+            ? new HtmlString(Str::inlineMarkdown($role->description))
+            : null])->toArray();
 
-        $jobRoleDescriptions = $jtRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => $role->description
-                ? new HtmlString(Str::inlineMarkdown($role->description))
-                : null];
-        })->toArray();
+        $jobRoleDescriptions = $jtRoles->mapWithKeys(fn (Role $role): array => [$role->id => $role->description
+            ? new HtmlString(Str::inlineMarkdown($role->description))
+            : null])->toArray();
 
-        $ouRoleDescriptions = $ouRoles->mapWithKeys(function (Role $role): array {
-            return [$role->id => $role->description
-                ? new HtmlString(Str::inlineMarkdown($role->description))
-                : null];
-        })->toArray();
+        $ouRoleDescriptions = $ouRoles->mapWithKeys(fn (Role $role): array => [$role->id => $role->description
+            ? new HtmlString(Str::inlineMarkdown($role->description))
+            : null])->toArray();
 
         return [
             'userRoleOptions' => $userRoleOptions,
@@ -408,7 +390,7 @@ class RoleCanView
     {
         if (str_contains($relation, ':')) {
             [$name, $cols] = explode(':', $relation, 2);
-            $columns = array_map('trim', explode(',', $cols));
+            $columns = array_map(trim(...), explode(',', $cols));
 
             return [trim($name), $columns];
         }

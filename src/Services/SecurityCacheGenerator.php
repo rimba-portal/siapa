@@ -6,15 +6,15 @@ namespace Rimba\Who\Services;
 
 use RuntimeException;
 
-final class SecurityCacheGenerator
+final readonly class SecurityCacheGenerator
 {
-    private const CACHE_DIRECTORY =
+    private const string CACHE_DIRECTORY =
         'bootstrap/cache/rimba';
 
-    private const ROUTES_FILE =
+    private const string ROUTES_FILE =
         self::CACHE_DIRECTORY.'/routes.php';
 
-    private const SECURITY_FILE =
+    private const string SECURITY_FILE =
         self::CACHE_DIRECTORY.'/security.php';
 
     public function __construct(

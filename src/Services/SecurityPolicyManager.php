@@ -8,9 +8,9 @@ use Illuminate\Support\Str;
 use Rimba\Who\Enums\SecurityLevel;
 use Throwable;
 
-final class SecurityPolicyManager
+final readonly class SecurityPolicyManager
 {
-    private const SECURITY_FILE =
+    private const string SECURITY_FILE =
         'bootstrap/cache/rimba/security.php';
 
     public function __construct(

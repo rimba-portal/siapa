@@ -12,9 +12,9 @@ final class FaceDescriptorCapture extends Field
     protected string $view =
         'bites::components.face-descriptor-capture';
 
-    protected float|Closure|null $minimumDetectionScore = null;
+    private float|Closure|null $minimumDetectionScore = null;
 
-    protected float|Closure|null $consistencyThreshold = null;
+    private float|Closure|null $consistencyThreshold = null;
 
     public function minimumDetectionScore(
         float|Closure|null $score,
@@ -65,43 +65,41 @@ final class FaceDescriptorCapture extends Field
 
         $this->default(null);
 
-        $this->rule(function (): Closure {
-            return function (
-                string $attribute,
-                mixed $value,
-                Closure $fail,
-            ): void {
-                $dimensions = (int) config(
-                    'bites.auth.security.face_descriptor_dimensions',
-                    128,
-                );
+        $this->rule(fn (): Closure => function (
+            string $attribute,
+            mixed $value,
+            Closure $fail,
+        ): void {
+            $dimensions = (int) config(
+                'bites.auth.security.face_descriptor_dimensions',
+                128,
+            );
 
-                $descriptor = is_array($value)
-                    ? ($value['descriptor'] ?? null)
-                    : null;
+            $descriptor = is_array($value)
+                ? ($value['descriptor'] ?? null)
+                : null;
 
+            if (
+                ! is_array($descriptor)
+                || count($descriptor) !== $dimensions
+            ) {
+                $fail('Capture a valid live face before verifying.');
+
+                return;
+            }
+
+            foreach ($descriptor as $item) {
                 if (
-                    ! is_array($descriptor)
-                    || count($descriptor) !== $dimensions
+                    ! is_numeric($item)
+                    || ! is_finite((float) $item)
                 ) {
-                    $fail('Capture a valid live face before verifying.');
+                    $fail(
+                        'The captured face descriptor is invalid. Scan again.',
+                    );
 
                     return;
                 }
-
-                foreach ($descriptor as $item) {
-                    if (
-                        ! is_numeric($item)
-                        || ! is_finite((float) $item)
-                    ) {
-                        $fail(
-                            'The captured face descriptor is invalid. Scan again.',
-                        );
-
-                        return;
-                    }
-                }
-            };
+            }
         });
 
         $this->dehydrateStateUsing(

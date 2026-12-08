@@ -10,7 +10,7 @@ use Rimba\Who\Enums\SecurityLevel;
 use Rimba\Who\Services\SecurityPolicyManager;
 use Symfony\Component\HttpFoundation\Response;
 
-final class EnsureSecurityLevel
+final readonly class EnsureSecurityLevel
 {
     public function __construct(
         private SecurityPolicyManager $securityPolicyManager,
